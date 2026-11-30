@@ -22,14 +22,71 @@ st.session_state.verseERT = False
 st.set_page_config(page_title="Addverb Live Emp Count", layout="wide", page_icon="https://addverb.com/wp-content/themes/onepress-child/assets/images/favicon.ico")
 
 # Emergency Response Team members per site.
-# Each entry: {"Employee ID": "...", "Name": "...", "Department": "...", "Phone Number": "..."}
+# Each entry: {"Employee ID": "...", "Name": "...", "Team": "..."}
+ERT_COLUMNS = ["Employee ID", "Name", "Team"]
+
+
+def _team(team, members):
+    return [{"Employee ID": emp_id, "Name": name, "Team": team} for emp_id, name in members]
+
+
 ERT_MEMBERS = {
-    "valley": [
-        # TODO: fill in Bot Valley ERT list
-    ],
-    "verse": [
-        # TODO: fill in Bot Verse ERT list
-    ],
+    "valley": (
+        _team("Fire Fighting Team", [
+            ("1172", "Viridhar"),
+            ("1230", "Gurmukh"),
+            ("1497", "Jagdish Arya"),
+            ("1527", "Sandeep Gautam"),
+            ("1492", "Piyush Pandey"),
+            ("1554", "Shankar Singh"),
+        ])
+        + _team("Emergency Evacuation Team", [
+            ("1441", "Aman Thakur"),
+            ("1006", "Abhishek Garg"),
+            ("1482", "Sonali Kumari"),
+            ("1741", "Sikha Singh"),
+            ("1444", "Abhinav Mishra"),
+            ("1999", "Nirbhay Upadhyay"),
+            ("1635", "Neeraj Tiwari"),
+        ])
+        + _team("First Aider Team", [
+            ("2266", "Jaskiran Narula"),
+            ("1655", "Poulomi Bhakta"),
+            ("2363", "Dilip Kumar Singh"),
+            ("1453", "Rishabh Jain"),
+            ("2883", "Divij Goel"),
+            ("2603", "Sejal"),
+        ])
+    ),
+    "verse": (
+        _team("Fire Fighting Team", [
+            ("2130", "Krishan Kumar"),
+            ("1240", "Abhishek Chauhan"),
+            ("1760", "Arun Tewatiya"),
+            ("2529", "Atul Singh"),
+            ("2067", "Abhilash"),
+        ])
+        + _team("Emergency Evacuation Team", [
+            ("1296", "Manshi Singh"),
+            ("1313", "Sunder Saw"),
+            ("ADM29", "Arvind Swarup"),
+            ("1837", "Rani Kumari"),
+            ("1414", "Dinesh"),
+            ("2238", "Vishal Kumar"),
+            ("1392", "Rashmiranjan Bahera"),
+            ("2708", "Shivam Dubey"),
+            ("1407", "Vishal Vishal"),
+        ])
+        + _team("First Aider Team", [
+            ("2051", "Raghunath Gaud"),
+            ("2039", "Vikash Kumar"),
+            ("3037", "Aman Dixit"),
+            ("1475", "Ramanuj Yadav"),
+            ("2462", "Hritik Raj"),
+            ("3122", "Gaurav Maurya"),
+            ("1837", "Rani Kumari"),
+        ])
+    ),
 }
 ERT_SITE_NAMES = {"valley": "Bot Valley", "verse": "Bot Verse"}
 
@@ -61,7 +118,7 @@ def show_ert_dialog(site_key):
         if members:
             st.dataframe(
                 members,
-                column_order=["Employee ID", "Name", "Department", "Phone Number"],
+                column_order=ERT_COLUMNS,
                 hide_index=True,
                 use_container_width=True,
             )
