@@ -21,6 +21,58 @@ st.session_state.verseERT = False
 
 st.set_page_config(page_title="Addverb Live Emp Count", layout="wide", page_icon="https://addverb.com/wp-content/themes/onepress-child/assets/images/favicon.ico")
 
+# Emergency Response Team members per site.
+# Each entry: {"Employee ID": "...", "Name": "...", "Department": "...", "Phone Number": "..."}
+ERT_MEMBERS = {
+    "valley": [
+        # TODO: fill in Bot Valley ERT list
+    ],
+    "verse": [
+        # TODO: fill in Bot Verse ERT list
+    ],
+}
+ERT_SITE_NAMES = {"valley": "Bot Valley", "verse": "Bot Verse"}
+
+ERT_BUTTON_STYLE = (
+    "display:inline-block; padding:2px 8px; margin-left:6px; background:#ee3124; color:white; "
+    "border-radius:4px; text-decoration:none; font-size:0.7vw; font-weight:bold; white-space:nowrap;"
+)
+
+
+def _close_ert_dialog():
+    if "ert" in st.query_params:
+        del st.query_params["ert"]
+
+
+def _make_dialog(title):
+    # Use on_dismiss when the installed Streamlit supports it, so closing via "X" clears the URL param
+    # (otherwise the 5s auto-refresh would reopen the popup).
+    dialog = getattr(st, "dialog", None) or st.experimental_dialog
+    try:
+        return dialog(title, width="large", on_dismiss=_close_ert_dialog)
+    except TypeError:
+        return dialog(title, width="large")
+
+
+def show_ert_dialog(site_key):
+    @_make_dialog(f"{ERT_SITE_NAMES[site_key]} - Emergency Response Team")
+    def _dialog():
+        members = ERT_MEMBERS.get(site_key, [])
+        if members:
+            st.dataframe(
+                members,
+                column_order=["Employee ID", "Name", "Department", "Phone Number"],
+                hide_index=True,
+                use_container_width=True,
+            )
+        else:
+            st.info("Employee list not added yet.")
+        if st.button("Close", key=f"close_ert_{site_key}"):
+            _close_ert_dialog()
+            st.rerun()
+
+    _dialog()
+
 def get_count_by_device_prefix():
     
     username = config["api"]["username"]
@@ -240,7 +292,7 @@ st.markdown(
                             <td style="color:#343434; border:1px solid black;font-weight:bold;" > {st.session_state.valleyIC} </td>
                         </tr>
                         <tr>
-                            <td style="color:#343434; border:1px solid black;font-weight:bold;" >Emergency Response Team</td>
+                            <td style="color:#343434; border:1px solid black;font-weight:bold;" >Emergency Response Team <a href="?ert=valley" target="_self" style="{ERT_BUTTON_STYLE}">View Team</a></td>
                             <td style="color:#343434; border:1px solid black;" >-</td>
                             <td style="color:#343434; border:1px solid black;" >-</td>
                             <td style="color:#343434; border:1px solid black;font-weight:bold;" > {st.session_state.valleyERT} </td>
@@ -315,7 +367,7 @@ st.markdown(
                             <td style="color:#343434; border:1px solid black;font-weight:bold;" > {st.session_state.verseIC} </td>
                         </tr>
                         <tr>
-                            <td style="color:#343434; border:1px solid black;font-weight:bold;" >Emergency Response Team</td>
+                            <td style="color:#343434; border:1px solid black;font-weight:bold;" >Emergency Response Team <a href="?ert=verse" target="_self" style="{ERT_BUTTON_STYLE}">View Team</a></td>
                             <td style="color:#343434; border:1px solid black;" >-</td>
                             <td style="color:#343434; border:1px solid black;" >-</td>
                             <td style="color:#343434; border:1px solid black;font-weight:bold;" > {st.session_state.verseERT} </td>
@@ -326,3 +378,8 @@ st.markdown(
             """,
             unsafe_allow_html=True
         )
+
+# Open the ERT popup when a "View Team" button was clicked (?ert=valley / ?ert=verse)
+_ert_site = st.query_params.get("ert")
+if _ert_site in ERT_SITE_NAMES:
+    show_ert_dialog(_ert_site)
