@@ -90,6 +90,12 @@ ERT_MEMBERS = {
 }
 ERT_SITE_NAMES = {"valley": "Bot Valley", "verse": "Bot Verse"}
 
+# Live in/out status of each ERT member, keyed by site then employee ID (False until they punch in)
+ert_status = {
+    site_key: {m["Employee ID"]: False for m in members}
+    for site_key, members in ERT_MEMBERS.items()
+}
+
 ERT_BUTTON_STYLE = (
     "display:inline-block; padding:2px 8px; margin-left:6px; background:#ee3124; color:white; "
     "border-radius:4px; text-decoration:none; font-size:0.7vw; font-weight:bold; white-space:nowrap;"
@@ -114,11 +120,14 @@ def _make_dialog(title):
 def show_ert_dialog(site_key):
     @_make_dialog(f"{ERT_SITE_NAMES[site_key]} - Emergency Response Team")
     def _dialog():
-        members = ERT_MEMBERS.get(site_key, [])
+        members = [
+            {**m, "Status": ert_status[site_key].get(m["Employee ID"], False)}
+            for m in ERT_MEMBERS.get(site_key, [])
+        ]
         if members:
             st.dataframe(
                 members,
-                column_order=ERT_COLUMNS,
+                column_order=ERT_COLUMNS + ["Status"],
                 hide_index=True,
                 use_container_width=True,
             )
@@ -240,6 +249,11 @@ def parse_and_count_by_device_prefix(raw_text):
                 else:
                     st.session_state.verseERT = False 
 
+
+        # Track in/out status of every ERT member (same rule as CC/IC: last punch on that site wins)
+        for site_key in ("valley", "verse"):
+            if device_name.startswith(ERT_SITE_NAMES[site_key]) and user_id in ert_status[site_key]:
+                ert_status[site_key][user_id] = entry_exit_type == '0'
 
         delta = 1 if entry_exit_type == "0" else -1
         location_counts[prefix] = location_counts.get(prefix, 0) + delta
