@@ -289,7 +289,10 @@ cards = [
     # {"title": "Pune", "count": pune_total, "img": "https://cdn-icons-png.flaticon.com/512/684/684908.png"},
 ]
 
-st_autorefresh(interval=5000)
+# Pause auto-refresh while an ERT popup is open; each refresh would close and reopen the dialog (flicker).
+# It resumes as soon as the popup is closed (the "ert" URL param is removed).
+if st.query_params.get("ert") not in ERT_SITE_NAMES:
+    st_autorefresh(interval=5000)
 
 
 st.markdown(
